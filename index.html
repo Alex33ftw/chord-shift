@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121117">
+  <meta name="description" content="Drill custom guitar chord changes with tab flashcards and a practice timer.">
+  <!-- Guitar photo generated with the built-in ImageGen tool.
+  Prompt: Use case: photorealistic-natural. Asset type: photographic background for a dark-mode guitar practice app flashcard. Create one macro studio photograph of an unbranded six-string solid-body electric guitar, tight close-up of beautiful dark wood fretboard, polished fret wires and taut strings, with a hint of glossy dark body. The neck runs diagonally from bottom center up into the top-right corner, dynamic perspective. Subject confined mostly to the right two-thirds, with deep black-violet negative space on the left edge that will blend with the UI. Moody ultraviolet side-light, magenta-purple highlights on the metallic strings, shadowy soft-focus depth, fine film grain. Matte black and deep violet tones, a restrained electric lilac highlight. Landscape crop about 3:2. No lettering, no logo, no people, no hands, no watermark. -->
+  <title>Chord Shift · Guitar Practice</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell top-bar">
+      <div class="brand"><span class="pick" aria-hidden="true"><i></i><i></i><i></i></span>Chord<span>Shift</span></div>
+      <div class="tuning"><span>Standard tuning</span><span class="tuning-notes" aria-label="E A D G B E">E A D G B E</span></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Chord practice</h1>
+      <p>Drill the chord changes you choose, one flashcard at a time.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="practice" aria-label="Practice flashcard">
+        <article class="flashcard">
+          <div class="hero">
+            <div class="hero-photo" aria-hidden="true"></div>
+            <div class="prompt" id="prompt" aria-live="polite" aria-atomic="true">
+              <p class="eyebrow" id="position">Chord 1 of 4</p>
+              <p class="chord-name" id="chord-name">G</p>
+              <p class="chord-detail" id="chord-detail">G major</p>
+            </div>
+            <div class="timer">
+              <span class="icon icon-clock" aria-hidden="true"></span>
+              <div><span class="timer-label">Time left</span><time id="clock" role="timer" datetime="PT3M">03:00</time></div>
+            </div>
+            <div class="time-track" aria-hidden="true"><span id="time-fill"></span></div>
+          </div>
+          <div class="tablature">
+            <div class="tab-header">
+              <h2>Guitar tab</h2>
+              <p class="legend"><span><b>0</b> Open</span><span><b>×</b> Mute</span></p>
+            </div>
+            <div class="tab-well">
+              <div id="strings" class="strings" aria-label="Tab from highest to lowest string"></div>
+              <div id="tab-cover" class="tab-cover" hidden>
+                <p id="tab-message">Find the chord shape.</p>
+                <button class="reveal-button" id="reveal" type="button">Reveal tab</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <div class="transport">
+          <button type="button" class="button primary" id="start"><span class="icon icon-play" id="play-icon" aria-hidden="true"></span><span id="start-label">Start practice</span></button>
+          <button type="button" class="button secondary next" id="next"><span class="icon icon-skip" aria-hidden="true"></span>Next chord</button>
+          <button type="button" class="button secondary square" id="reset" aria-label="Reset session" title="Reset session"><span class="icon icon-reset" aria-hidden="true"></span></button>
+          <p class="session-status" id="status" role="status">Ready to practice</p>
+        </div>
+        <p class="shortcuts">
+          <span><kbd>Space</kbd> Start / pause</span><span><kbd>→</kbd> Next chord</span><span><kbd>R</kbd> Reveal tab</span>
+        </p>
+      </section>
+
+      <aside class="setup" aria-labelledby="setup-title">
+        <div class="setup-header">
+          <span class="setup-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="setup-title">Practice setup</h2>
+        </div>
+        <div class="setup-group">
+          <div class="group-heading">
+            <h3>Chord sequence</h3>
+            <button type="button" class="text-button" id="edit">Edit order</button>
+          </div>
+          <p class="group-hint">Your chords loop in this order.</p>
+          <ol class="sequence" id="sequence" aria-label="Chord sequence"></ol>
+          <button type="button" class="add-button" id="add"><span aria-hidden="true">+</span> Add chord</button>
+        </div>
+        <div class="setup-group">
+          <h3 id="duration-label">Session length</h3>
+          <div class="durations" role="group" aria-labelledby="duration-label">
+            <button type="button" data-duration="60" aria-pressed="false">1 min</button>
+            <button type="button" data-duration="180" aria-pressed="true">3 min</button>
+            <button type="button" data-duration="300" aria-pressed="false">5 min</button>
+            <button type="button" data-duration="custom" aria-pressed="false">Custom</button>
+          </div>
+          <div class="custom-duration" id="custom-duration" hidden>
+            <label><input id="minutes" type="number" min="0" max="60" step="1" inputmode="numeric" aria-describedby="duration-error"> min</label>
+            <label><input id="seconds" type="number" min="0" max="59" step="1" inputmode="numeric" aria-describedby="duration-error"> sec</label>
+            <p id="duration-error" role="status" hidden>Use whole numbers and a duration from 5 seconds to 60 minutes.</p>
+          </div>
+        </div>
+        <div class="setup-group pacing">
+          <h3>Pacing</h3>
+          <div class="select-row">
+            <label for="reveal-delay">Reveal tab</label>
+            <select id="reveal-delay">
+              <option value="1000">After 1 sec</option>
+              <option value="2000" selected>After 2 sec</option>
+              <option value="3000">After 3 sec</option>
+              <option value="5000">After 5 sec</option>
+            </select>
+          </div>
+          <div class="select-row">
+            <label for="advance-delay">Change chord</label>
+            <select id="advance-delay">
+              <option value="4000">Every 4 sec</option>
+              <option value="6000" selected>Every 6 sec</option>
+              <option value="8000">Every 8 sec</option>
+              <option value="10000">Every 10 sec</option>
+              <option value="15000">Every 15 sec</option>
+              <option value="0">Manually</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form method="dialog" class="editor-form">
+      <div class="editor-header">
+        <h2 id="editor-title">Edit chord sequence</h2>
+        <button class="button secondary square" value="cancel" aria-label="Close sequence editor" type="submit">×</button>
+      </div>
+      <div class="editor-body">
+        <h3>Sequence</h3>
+        <ol class="draft-sequence" id="draft-sequence"></ol>
+        <p class="group-hint" id="draft-empty" hidden>Choose a chord below to start your sequence.</p>
+        <h3 class="picker-heading">Add a chord</h3>
+        <div class="qualities" role="group" aria-label="Chord quality">
+          <button type="button" data-quality="major" aria-pressed="true">Major</button>
+          <button type="button" data-quality="minor" aria-pressed="false">Minor</button>
+          <button type="button" data-quality="seventh" aria-pressed="false">Dominant 7th</button>
+        </div>
+        <div class="chord-picker" id="chord-picker" role="group" aria-label="Chords"></div>
+        <span class="visually-hidden" id="editor-status" role="status"></span>
+      </div>
+      <div class="editor-footer">
+        <button type="submit" value="cancel" class="button secondary">Cancel</button>
+        <button type="submit" value="apply" class="button primary">Save sequence</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
