@@ -19,7 +19,7 @@ const chords = Object.fromEntries(Object.entries(qualities).flatMap(([quality, s
     const aFret = (pitch + 12 - 9) % 12;
     const [form, start] = eFret <= aFret ? [shape.eShape, eFret] : [shape.aShape, aFret];
     const frets = openChords[name] ?? form.map(fret => fret < 0 ? fret : fret + start);
-    return [name, { name, quality, detail: `${note} ${shape.label}`, frets }];
+    return [name, { name, root: note, quality, detail: `${note} ${shape.label}`, frets }];
   })
 ));
 
@@ -57,6 +57,9 @@ const session = { phase: "idle", index: 0, elapsed: 0, runStarted: 0, cardStarte
 let tickHandle;
 let draft = [];
 let pickerQuality = "major";
+let activeMode = "practice";
+let quizSource = "all";
+let quizRound;
 
 function normalizeAdvance(reveal, advance) {
   if (advanceOptions.includes(advance) && (advance === 0 || advance > reveal)) return advance;
@@ -137,20 +140,10 @@ function drawSequence() {
   });
 }
 
-function drawTab(chord = chords[settings.sequence[session.index]]) {
-  const show = Boolean(chord && session.revealed);
-  const restoreFocus = show && document.activeElement === revealButton;
-  tab.hidden = !show;
-  byId("tab-cover").hidden = show;
-  revealButton.hidden = !chord;
-  if (!show) {
-    tab.replaceChildren();
-    byId("tab-message").textContent = chord ? "Find the chord shape." : "Add a chord to see its tab.";
-    return;
-  }
+function drawStrings(target, frets) {
   const stringNames = ["high E", "B", "G", "D", "A", "low E"];
   const stringLabels = ["e", "B", "G", "D", "A", "E"];
-  const rows = chord.frets.slice().reverse().map((fret, index) => {
+  const rows = frets.slice().reverse().map((fret, index) => {
     const row = document.createElement("div");
     row.className = "string";
     const label = document.createElement("span");
@@ -170,7 +163,21 @@ function drawTab(chord = chords[settings.sequence[session.index]]) {
     row.append(label, line, description);
     return row;
   });
-  tab.replaceChildren(...rows);
+  target.replaceChildren(...rows);
+}
+
+function drawTab(chord = chords[settings.sequence[session.index]]) {
+  const show = Boolean(chord && session.revealed);
+  const restoreFocus = show && document.activeElement === revealButton;
+  tab.hidden = !show;
+  byId("tab-cover").hidden = show;
+  revealButton.hidden = !chord;
+  if (!show) {
+    tab.replaceChildren();
+    byId("tab-message").textContent = chord ? "Find the chord shape." : "Add a chord to see its tab.";
+    return;
+  }
+  drawStrings(tab, chord.frets);
   if (restoreFocus) {
     const target = nextButton.disabled ? startButton : nextButton;
     target.focus();
@@ -318,6 +325,128 @@ function nextChord() {
   drawCard();
 }
 
+function shuffled(values) {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+function quizDeckNames(source) {
+  return source === "sequence" ? [...new Set(settings.sequence)] : Object.keys(chords);
+}
+
+function quizChoices(answer) {
+  const inDeck = shuffled(quizDeckNames(quizSource).filter(name => name !== answer));
+  const otherChords = shuffled(quizDeckNames("all").filter(name => name !== answer));
+  const sameRoot = inDeck.find(name => chords[name].root === chords[answer].root);
+  const distractors = new Set([...(sameRoot ? [sameRoot] : []), ...inDeck, ...otherChords]);
+  return shuffled([answer, ...[...distractors].slice(0, 3)]);
+}
+
+function drawQuizScore() {
+  byId("quiz-correct").textContent = quizRound.correct;
+  byId("quiz-missed").textContent = quizRound.missed.length;
+}
+
+function startQuiz(deck = quizDeckNames(quizSource), reviewing = false) {
+  quizRound = { deck: shuffled(deck), reviewing, index: 0, answered: false, correct: 0, missed: [] };
+  for (const source of ["all", "sequence"]) {
+    const size = quizDeckNames(source).length;
+    byId(`quiz-${source}`).setAttribute("aria-pressed", String(quizSource === source));
+    byId(`quiz-${source}-count`).textContent = `${size} ${size === 1 ? "chord" : "chords"}`;
+  }
+  drawQuizCard();
+}
+
+function drawQuizCard() {
+  const { deck, index, reviewing, correct, missed } = quizRound;
+  const answer = deck[index];
+  const complete = !answer && deck.length > 0;
+  byId("quiz-position").textContent = answer ? `${reviewing ? "Review card" : "Card"} ${index + 1} of ${deck.length}` : "";
+  byId("quiz-card-title").textContent = answer ? "Which chord is this?" : complete ? "Round complete" : "No chords in this deck";
+  byId("quiz-question").hidden = !answer;
+  byId("quiz-results").hidden = !complete;
+  byId("quiz-empty").hidden = Boolean(answer || complete);
+  byId("quiz-restart").hidden = !answer;
+  drawQuizScore();
+
+  if (!answer) {
+    byId("quiz-strings").replaceChildren();
+    byId("quiz-answers").replaceChildren();
+    if (complete) {
+      byId("quiz-total").textContent = `${correct} of ${deck.length} correct`;
+      byId("quiz-review").textContent = missed.length ? `Review these chords next. ${missed.join(", ")}` : "You recognized every chord in this round.";
+      byId("quiz-retry").hidden = missed.length === 0;
+    }
+    return;
+  }
+
+  quizRound.answered = false;
+  drawStrings(byId("quiz-strings"), chords[answer].frets);
+  const buttons = quizChoices(answer).map((name, slot) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiz-choice";
+    button.dataset.chord = name;
+    button.setAttribute("aria-label", `${slot + 1}. ${chords[name].detail}`);
+    button.setAttribute("aria-keyshortcuts", String(slot + 1));
+    const key = document.createElement("kbd");
+    key.textContent = slot + 1;
+    key.setAttribute("aria-hidden", "true");
+    button.append(key, name);
+    button.addEventListener("click", () => answerQuiz(name));
+    return button;
+  });
+  byId("quiz-answers").replaceChildren(...buttons);
+  const feedback = byId("quiz-feedback");
+  feedback.className = "";
+  feedback.textContent = "Choose the chord to check your answer.";
+  const next = byId("quiz-next");
+  next.textContent = index + 1 === deck.length ? "See results" : "Next card";
+  next.disabled = true;
+}
+
+function answerQuiz(picked) {
+  const answer = quizRound.deck[quizRound.index];
+  if (!answer || quizRound.answered) return;
+  quizRound.answered = true;
+  const correct = picked === answer;
+  if (correct) quizRound.correct += 1;
+  else quizRound.missed.push(answer);
+  for (const button of byId("quiz-answers").children) {
+    button.setAttribute("aria-disabled", "true");
+    button.tabIndex = -1;
+    button.classList.toggle("is-right", button.dataset.chord === answer);
+    button.classList.toggle("is-wrong", !correct && button.dataset.chord === picked);
+  }
+  const feedback = byId("quiz-feedback");
+  feedback.className = correct ? "is-right" : "is-wrong";
+  feedback.textContent = correct ? `Correct! ${chords[answer].detail}.` : `The answer is ${chords[answer].detail}.`;
+  drawQuizScore();
+  const next = byId("quiz-next");
+  next.disabled = false;
+  next.focus();
+}
+
+function showMode(mode) {
+  if (activeMode === mode) return;
+  const quizzing = mode === "quiz";
+  if (quizzing && session.phase === "running") toggleSession();
+  activeMode = mode;
+  byId("practice-view").hidden = quizzing;
+  byId("quiz-view").hidden = !quizzing;
+  byId("mode-practice").setAttribute("aria-pressed", String(!quizzing));
+  byId("mode-quiz").setAttribute("aria-pressed", String(quizzing));
+  byId("page-title").textContent = quizzing ? "Chord recognition" : "Chord practice";
+  byId("page-description").textContent = quizzing
+    ? "Test your memory by naming the chord shown in the tab."
+    : "Drill the chord changes you choose, one flashcard at a time.";
+  if (quizzing && !quizRound) startQuiz();
+}
+
 function editorButton(label, className, text, disabled, action) {
   const button = document.createElement("button");
   button.type = "button";
@@ -389,6 +518,9 @@ function openEditor(focusPicker) {
 
 editor.querySelector("form").addEventListener("submit", event => {
   if (event.submitter?.value !== "apply") return;
+  if (quizSource === "sequence" && JSON.stringify(draft) !== JSON.stringify(settings.sequence)) {
+    quizRound = undefined;
+  }
   settings.sequence = [...draft];
   saveSettings();
   resetSession();
@@ -437,8 +569,46 @@ resetButton.addEventListener("click", () => {
   startButton.focus();
 });
 revealButton.addEventListener("click", revealTab);
+byId("mode-practice").addEventListener("click", () => showMode("practice"));
+byId("mode-quiz").addEventListener("click", () => showMode("quiz"));
+for (const source of ["all", "sequence"]) {
+  byId(`quiz-${source}`).addEventListener("click", () => {
+    if (source === quizSource) return;
+    quizSource = source;
+    startQuiz();
+    byId("quiz-card-title").focus();
+  });
+}
+byId("quiz-next").addEventListener("click", () => {
+  quizRound.index += 1;
+  drawQuizCard();
+  byId("quiz-card-title").focus();
+});
+for (const action of ["new", "restart", "retry"]) {
+  byId(`quiz-${action}`).addEventListener("click", () => {
+    if (action === "retry") startQuiz(quizRound.missed, true);
+    else startQuiz();
+    byId("quiz-card-title").focus();
+  });
+}
+byId("quiz-edit").addEventListener("click", () => {
+  showMode("practice");
+  const add = byId("add");
+  add.focus();
+  add.click();
+});
 document.addEventListener("keydown", event => {
   if (editor.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (activeMode === "quiz") {
+    const slot = ["1", "2", "3", "4"].indexOf(event.key);
+    const choice = byId("quiz-answers").children[slot];
+    if (choice && !quizRound.answered) {
+      event.preventDefault();
+      choice.click();
+    }
+    return;
+  }
+  if (event.target.closest?.(".mode-switch")) return;
   if (event.target.closest?.("button, input, select, textarea, [contenteditable='true']") &&
       (event.code === "Space" || !event.target.matches("button"))) return;
   if (event.code === "Space") {

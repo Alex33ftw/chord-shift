@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121117">
-  <meta name="description" content="Drill custom guitar chord changes with tab flashcards and a practice timer.">
+  <meta name="description" content="Drill custom guitar chord changes and test chord recognition with guitar tab flashcards.">
   <!-- Guitar photo generated with the built-in ImageGen tool.
   Prompt: Use case: photorealistic-natural. Asset type: photographic background for a dark-mode guitar practice app flashcard. Create one macro studio photograph of an unbranded six-string solid-body electric guitar, tight close-up of beautiful dark wood fretboard, polished fret wires and taut strings, with a hint of glossy dark body. The neck runs diagonally from bottom center up into the top-right corner, dynamic perspective. Subject confined mostly to the right two-thirds, with deep black-violet negative space on the left edge that will blend with the UI. Moody ultraviolet side-light, magenta-purple highlights on the metallic strings, shadowy soft-focus depth, fine film grain. Matte black and deep violet tones, a restrained electric lilac highlight. Landscape crop about 3:2. No lettering, no logo, no people, no hands, no watermark. -->
   <title>Chord Shift · Guitar Practice</title>
@@ -51,6 +51,10 @@ button, select, input { -webkit-tap-highlight-color: transparent; }
 .intro { padding-top: 46px; margin-bottom: 29px; }
 .intro h1 { font-size: clamp(2.3rem, 5vw, 3.15rem); line-height: 1.06; letter-spacing: -.058em; font-weight: 750; }
 .intro p { margin-top: 10px; color: var(--muted); font-size: 1.03rem; line-height: 1.5; }
+.mode-switch { display: inline-flex; gap: 4px; margin-top: 17px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #191620; }
+.mode-switch button { min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: .9rem; font-weight: 650; }
+.mode-switch button:hover { color: #f6eeff; }
+.mode-switch button[aria-pressed="true"] { border-color: #684d85; background: var(--accent-panel); color: #f6eaff; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.82fr) minmax(330px, 1fr); align-items: start; gap: 22px; padding-bottom: 35px; }
 .flashcard { border: 1px solid #3c324b; border-radius: 17px; overflow: hidden; background: var(--surface); }
 .hero { isolation: isolate; position: relative; min-height: 230px; display: flex; align-items: end; padding: 24px 29px 25px; background: linear-gradient(110deg,#29203b,#241932 64%,#392453); }
@@ -75,7 +79,7 @@ button, select, input { -webkit-tap-highlight-color: transparent; }
 
 .tablature { padding: 17px 24px 20px; }
 .tab-header, .group-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.tab-header h2 { font-size: 1rem; font-weight: 680; }
+.tab-header h2, .tab-header h3 { font-size: 1rem; font-weight: 680; }
 .legend { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: .78rem; }
 .legend b { color: var(--accent); font: 600 .88rem ui-monospace, Consolas, monospace; }
 .tab-well {
@@ -152,6 +156,43 @@ kbd {
   color: #f3ebfa; font-size: .83rem;
 }
 
+.quiz-hero { min-height: 148px; padding-bottom: 23px; border-bottom: 2px solid #aa80eb; }
+.quiz-hero h2 { margin-top: 5px; color: #f9f3ff; font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.12; letter-spacing: -.045em; }
+.quiz-hero .eyebrow:empty { display: none; }
+.quiz-card .tablature { padding-bottom: 14px; }
+.quiz-response { padding: 0 24px 20px; }
+.quiz-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.quiz-choice {
+  display: flex; justify-content: flex-start; align-items: center; gap: 10px; min-height: 48px; padding: 7px 10px;
+  border: 1px solid #4b3b59; border-radius: 8px; background: #272031; color: #f3e9ff; text-align: start; font-size: .95rem; font-weight: 650;
+}
+.quiz-choice kbd { flex: none; }
+.quiz-choice:hover:not([aria-disabled="true"]) { border-color: var(--accent); background: #352641; }
+.quiz-choice[aria-disabled="true"] { cursor: default; }
+.quiz-choice.is-right { background: #293324; border-color: #88aa65; color: #e0f8bd; }
+.quiz-choice.is-wrong { background: #3b2530; border-color: #a9697d; color: #ffd3df; }
+.quiz-feedback-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+.quiz-feedback-row p { flex: 1 1 160px; color: var(--muted); font-size: .93rem; line-height: 1.45; }
+.quiz-feedback-row p.is-right { color: var(--lime); }
+.quiz-feedback-row p.is-wrong { color: #ffc2d4; }
+.quiz-end { display: grid; gap: 11px; padding: 22px 24px 26px; color: #d8ccdf; line-height: 1.5; }
+.quiz-end > button { justify-self: start; }
+.quiz-total { color: var(--lime); font-size: clamp(1.55rem, 4vw, 2.2rem); font-weight: 720; letter-spacing: -.045em; line-height: 1.1; }
+.quiz-end-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+.quiz-decks { display: grid; gap: 7px; margin: 10px 0; }
+.quiz-deck {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; min-height: 42px;
+  padding: 5px 10px; border: 1px solid #474052; border-radius: 7px; background: #231f2b; text-align: start; font-size: .89rem; font-weight: 650;
+}
+.quiz-deck:hover { border-color: var(--accent); }
+.quiz-deck[aria-pressed="true"] { border-color: #9871c8; background: var(--accent-panel); color: #f0e3ff; }
+.quiz-deck small { color: #c7b6d3; font-size: .79rem; font-weight: 500; white-space: nowrap; }
+.quiz-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.quiz-score div { padding: 9px 10px; border: 1px solid #40374d; border-radius: 8px; background: #211c29; }
+.quiz-score dt { color: var(--muted); font-size: .83rem; }
+.quiz-score dd { margin: 2px 0 0; color: #eee2fa; font: 700 1.34rem ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.quiz-restart { margin-top: 10px; padding-left: 0; }
+
 .editor { width: min(550px, calc(100% - 28px)); max-height: calc(100% - 28px); border: 1px solid #625075; border-radius: 16px; color: inherit; background: #201b2a; padding: 0; }
 .editor::backdrop { background: #0a0810bd; }
 .editor-form { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
@@ -199,6 +240,8 @@ kbd {
   .top-bar { min-height: 60px; }
   .hero { min-height: 205px; padding-inline: 20px; }
   .tablature { padding-inline: 16px; }
+  .quiz-hero { min-height: 132px; }
+  .quiz-response, .quiz-end { padding-inline: 16px; }
   .timer { top: 13px; right: 13px; }
   .setup { padding-inline: 20px; }
 }
@@ -223,11 +266,15 @@ kbd {
 
   <main class="shell">
     <div class="intro">
-      <h1>Chord practice</h1>
-      <p>Drill the chord changes you choose, one flashcard at a time.</p>
+      <h1 id="page-title">Chord practice</h1>
+      <p id="page-description">Drill the chord changes you choose, one flashcard at a time.</p>
+      <div class="mode-switch" role="group" aria-label="Practice mode">
+        <button type="button" id="mode-practice" aria-pressed="true" aria-controls="practice-view">Practice</button>
+        <button type="button" id="mode-quiz" aria-pressed="false" aria-controls="quiz-view">Chord Quiz</button>
+      </div>
     </div>
 
-    <div class="workspace">
+    <div class="workspace" id="practice-view">
       <section class="practice" aria-label="Practice flashcard">
         <article class="flashcard">
           <div class="hero">
@@ -321,6 +368,71 @@ kbd {
         </div>
       </aside>
     </div>
+
+    <div class="workspace" id="quiz-view" hidden>
+      <section class="flashcard quiz-card" aria-label="Chord recognition flashcard">
+        <div class="hero quiz-hero">
+          <div class="hero-photo" aria-hidden="true"></div>
+          <div class="prompt">
+            <p class="eyebrow" id="quiz-position"></p>
+            <h2 id="quiz-card-title" tabindex="-1">Which chord is this?</h2>
+          </div>
+        </div>
+        <div id="quiz-question">
+          <div class="tablature">
+            <div class="tab-header">
+              <h3>Guitar tab</h3>
+              <p class="legend"><span><b>0</b> Open</span><span><b>×</b> Mute</span></p>
+            </div>
+            <div class="tab-well">
+              <div id="quiz-strings" class="strings" aria-label="Tab from highest to lowest string"></div>
+            </div>
+          </div>
+          <div class="quiz-response">
+            <div class="quiz-answers" id="quiz-answers" role="group" aria-label="Choose the chord"></div>
+            <div class="quiz-feedback-row">
+              <p id="quiz-feedback" role="status">Choose the chord to check your answer.</p>
+              <button class="button primary" type="button" id="quiz-next" disabled>Next card</button>
+            </div>
+          </div>
+        </div>
+        <div class="quiz-end" id="quiz-results" hidden>
+          <p class="quiz-total" id="quiz-total"></p>
+          <p id="quiz-review"></p>
+          <div class="quiz-end-actions">
+            <button class="button primary" type="button" id="quiz-retry">Retry missed</button>
+            <button class="button secondary" type="button" id="quiz-new">New round</button>
+          </div>
+        </div>
+        <div class="quiz-end" id="quiz-empty" hidden>
+          <p>Add chords to your practice sequence or switch to All chords.</p>
+          <button class="button primary" type="button" id="quiz-edit">Edit practice sequence</button>
+        </div>
+      </section>
+
+      <aside class="setup" aria-labelledby="quiz-setup-title">
+        <div class="setup-header">
+          <span class="setup-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="quiz-setup-title">Quiz setup</h2>
+        </div>
+        <div class="setup-group">
+          <h3 id="deck-label">Chord deck</h3>
+          <div class="quiz-decks" role="group" aria-labelledby="deck-label">
+            <button class="quiz-deck" type="button" id="quiz-all" aria-pressed="true"><span>All chords</span><small id="quiz-all-count"></small></button>
+            <button class="quiz-deck" type="button" id="quiz-sequence" aria-pressed="false"><span>Practice sequence</span><small id="quiz-sequence-count"></small></button>
+          </div>
+          <p class="group-hint">Each chord appears once per round.</p>
+        </div>
+        <div class="setup-group">
+          <h3 id="score-label">Round score</h3>
+          <dl class="quiz-score" aria-labelledby="score-label">
+            <div><dt>Correct</dt><dd id="quiz-correct">0</dd></div>
+            <div><dt>Missed</dt><dd id="quiz-missed">0</dd></div>
+          </dl>
+          <button class="text-button quiz-restart" type="button" id="quiz-restart">Start over</button>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <dialog id="editor" aria-labelledby="editor-title">
@@ -370,7 +482,7 @@ const chords = Object.fromEntries(Object.entries(qualities).flatMap(([quality, s
     const aFret = (pitch + 12 - 9) % 12;
     const [form, start] = eFret <= aFret ? [shape.eShape, eFret] : [shape.aShape, aFret];
     const frets = openChords[name] ?? form.map(fret => fret < 0 ? fret : fret + start);
-    return [name, { name, quality, detail: `${note} ${shape.label}`, frets }];
+    return [name, { name, root: note, quality, detail: `${note} ${shape.label}`, frets }];
   })
 ));
 
@@ -408,6 +520,9 @@ const session = { phase: "idle", index: 0, elapsed: 0, runStarted: 0, cardStarte
 let tickHandle;
 let draft = [];
 let pickerQuality = "major";
+let activeMode = "practice";
+let quizSource = "all";
+let quizRound;
 
 function normalizeAdvance(reveal, advance) {
   if (advanceOptions.includes(advance) && (advance === 0 || advance > reveal)) return advance;
@@ -488,20 +603,10 @@ function drawSequence() {
   });
 }
 
-function drawTab(chord = chords[settings.sequence[session.index]]) {
-  const show = Boolean(chord && session.revealed);
-  const restoreFocus = show && document.activeElement === revealButton;
-  tab.hidden = !show;
-  byId("tab-cover").hidden = show;
-  revealButton.hidden = !chord;
-  if (!show) {
-    tab.replaceChildren();
-    byId("tab-message").textContent = chord ? "Find the chord shape." : "Add a chord to see its tab.";
-    return;
-  }
+function drawStrings(target, frets) {
   const stringNames = ["high E", "B", "G", "D", "A", "low E"];
   const stringLabels = ["e", "B", "G", "D", "A", "E"];
-  const rows = chord.frets.slice().reverse().map((fret, index) => {
+  const rows = frets.slice().reverse().map((fret, index) => {
     const row = document.createElement("div");
     row.className = "string";
     const label = document.createElement("span");
@@ -521,7 +626,21 @@ function drawTab(chord = chords[settings.sequence[session.index]]) {
     row.append(label, line, description);
     return row;
   });
-  tab.replaceChildren(...rows);
+  target.replaceChildren(...rows);
+}
+
+function drawTab(chord = chords[settings.sequence[session.index]]) {
+  const show = Boolean(chord && session.revealed);
+  const restoreFocus = show && document.activeElement === revealButton;
+  tab.hidden = !show;
+  byId("tab-cover").hidden = show;
+  revealButton.hidden = !chord;
+  if (!show) {
+    tab.replaceChildren();
+    byId("tab-message").textContent = chord ? "Find the chord shape." : "Add a chord to see its tab.";
+    return;
+  }
+  drawStrings(tab, chord.frets);
   if (restoreFocus) {
     const target = nextButton.disabled ? startButton : nextButton;
     target.focus();
@@ -669,6 +788,128 @@ function nextChord() {
   drawCard();
 }
 
+function shuffled(values) {
+  const result = [...values];
+  for (let index = result.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+function quizDeckNames(source) {
+  return source === "sequence" ? [...new Set(settings.sequence)] : Object.keys(chords);
+}
+
+function quizChoices(answer) {
+  const inDeck = shuffled(quizDeckNames(quizSource).filter(name => name !== answer));
+  const otherChords = shuffled(quizDeckNames("all").filter(name => name !== answer));
+  const sameRoot = inDeck.find(name => chords[name].root === chords[answer].root);
+  const distractors = new Set([...(sameRoot ? [sameRoot] : []), ...inDeck, ...otherChords]);
+  return shuffled([answer, ...[...distractors].slice(0, 3)]);
+}
+
+function drawQuizScore() {
+  byId("quiz-correct").textContent = quizRound.correct;
+  byId("quiz-missed").textContent = quizRound.missed.length;
+}
+
+function startQuiz(deck = quizDeckNames(quizSource), reviewing = false) {
+  quizRound = { deck: shuffled(deck), reviewing, index: 0, answered: false, correct: 0, missed: [] };
+  for (const source of ["all", "sequence"]) {
+    const size = quizDeckNames(source).length;
+    byId(`quiz-${source}`).setAttribute("aria-pressed", String(quizSource === source));
+    byId(`quiz-${source}-count`).textContent = `${size} ${size === 1 ? "chord" : "chords"}`;
+  }
+  drawQuizCard();
+}
+
+function drawQuizCard() {
+  const { deck, index, reviewing, correct, missed } = quizRound;
+  const answer = deck[index];
+  const complete = !answer && deck.length > 0;
+  byId("quiz-position").textContent = answer ? `${reviewing ? "Review card" : "Card"} ${index + 1} of ${deck.length}` : "";
+  byId("quiz-card-title").textContent = answer ? "Which chord is this?" : complete ? "Round complete" : "No chords in this deck";
+  byId("quiz-question").hidden = !answer;
+  byId("quiz-results").hidden = !complete;
+  byId("quiz-empty").hidden = Boolean(answer || complete);
+  byId("quiz-restart").hidden = !answer;
+  drawQuizScore();
+
+  if (!answer) {
+    byId("quiz-strings").replaceChildren();
+    byId("quiz-answers").replaceChildren();
+    if (complete) {
+      byId("quiz-total").textContent = `${correct} of ${deck.length} correct`;
+      byId("quiz-review").textContent = missed.length ? `Review these chords next. ${missed.join(", ")}` : "You recognized every chord in this round.";
+      byId("quiz-retry").hidden = missed.length === 0;
+    }
+    return;
+  }
+
+  quizRound.answered = false;
+  drawStrings(byId("quiz-strings"), chords[answer].frets);
+  const buttons = quizChoices(answer).map((name, slot) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiz-choice";
+    button.dataset.chord = name;
+    button.setAttribute("aria-label", `${slot + 1}. ${chords[name].detail}`);
+    button.setAttribute("aria-keyshortcuts", String(slot + 1));
+    const key = document.createElement("kbd");
+    key.textContent = slot + 1;
+    key.setAttribute("aria-hidden", "true");
+    button.append(key, name);
+    button.addEventListener("click", () => answerQuiz(name));
+    return button;
+  });
+  byId("quiz-answers").replaceChildren(...buttons);
+  const feedback = byId("quiz-feedback");
+  feedback.className = "";
+  feedback.textContent = "Choose the chord to check your answer.";
+  const next = byId("quiz-next");
+  next.textContent = index + 1 === deck.length ? "See results" : "Next card";
+  next.disabled = true;
+}
+
+function answerQuiz(picked) {
+  const answer = quizRound.deck[quizRound.index];
+  if (!answer || quizRound.answered) return;
+  quizRound.answered = true;
+  const correct = picked === answer;
+  if (correct) quizRound.correct += 1;
+  else quizRound.missed.push(answer);
+  for (const button of byId("quiz-answers").children) {
+    button.setAttribute("aria-disabled", "true");
+    button.tabIndex = -1;
+    button.classList.toggle("is-right", button.dataset.chord === answer);
+    button.classList.toggle("is-wrong", !correct && button.dataset.chord === picked);
+  }
+  const feedback = byId("quiz-feedback");
+  feedback.className = correct ? "is-right" : "is-wrong";
+  feedback.textContent = correct ? `Correct! ${chords[answer].detail}.` : `The answer is ${chords[answer].detail}.`;
+  drawQuizScore();
+  const next = byId("quiz-next");
+  next.disabled = false;
+  next.focus();
+}
+
+function showMode(mode) {
+  if (activeMode === mode) return;
+  const quizzing = mode === "quiz";
+  if (quizzing && session.phase === "running") toggleSession();
+  activeMode = mode;
+  byId("practice-view").hidden = quizzing;
+  byId("quiz-view").hidden = !quizzing;
+  byId("mode-practice").setAttribute("aria-pressed", String(!quizzing));
+  byId("mode-quiz").setAttribute("aria-pressed", String(quizzing));
+  byId("page-title").textContent = quizzing ? "Chord recognition" : "Chord practice";
+  byId("page-description").textContent = quizzing
+    ? "Test your memory by naming the chord shown in the tab."
+    : "Drill the chord changes you choose, one flashcard at a time.";
+  if (quizzing && !quizRound) startQuiz();
+}
+
 function editorButton(label, className, text, disabled, action) {
   const button = document.createElement("button");
   button.type = "button";
@@ -740,6 +981,9 @@ function openEditor(focusPicker) {
 
 editor.querySelector("form").addEventListener("submit", event => {
   if (event.submitter?.value !== "apply") return;
+  if (quizSource === "sequence" && JSON.stringify(draft) !== JSON.stringify(settings.sequence)) {
+    quizRound = undefined;
+  }
   settings.sequence = [...draft];
   saveSettings();
   resetSession();
@@ -788,8 +1032,46 @@ resetButton.addEventListener("click", () => {
   startButton.focus();
 });
 revealButton.addEventListener("click", revealTab);
+byId("mode-practice").addEventListener("click", () => showMode("practice"));
+byId("mode-quiz").addEventListener("click", () => showMode("quiz"));
+for (const source of ["all", "sequence"]) {
+  byId(`quiz-${source}`).addEventListener("click", () => {
+    if (source === quizSource) return;
+    quizSource = source;
+    startQuiz();
+    byId("quiz-card-title").focus();
+  });
+}
+byId("quiz-next").addEventListener("click", () => {
+  quizRound.index += 1;
+  drawQuizCard();
+  byId("quiz-card-title").focus();
+});
+for (const action of ["new", "restart", "retry"]) {
+  byId(`quiz-${action}`).addEventListener("click", () => {
+    if (action === "retry") startQuiz(quizRound.missed, true);
+    else startQuiz();
+    byId("quiz-card-title").focus();
+  });
+}
+byId("quiz-edit").addEventListener("click", () => {
+  showMode("practice");
+  const add = byId("add");
+  add.focus();
+  add.click();
+});
 document.addEventListener("keydown", event => {
   if (editor.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (activeMode === "quiz") {
+    const slot = ["1", "2", "3", "4"].indexOf(event.key);
+    const choice = byId("quiz-answers").children[slot];
+    if (choice && !quizRound.answered) {
+      event.preventDefault();
+      choice.click();
+    }
+    return;
+  }
+  if (event.target.closest?.(".mode-switch")) return;
   if (event.target.closest?.("button, input, select, textarea, [contenteditable='true']") &&
       (event.code === "Space" || !event.target.matches("button"))) return;
   if (event.code === "Space") {

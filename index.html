@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121117">
-  <meta name="description" content="Drill custom guitar chord changes with tab flashcards and a practice timer.">
+  <meta name="description" content="Drill custom guitar chord changes and test chord recognition with guitar tab flashcards.">
   <!-- Guitar photo generated with the built-in ImageGen tool.
   Prompt: Use case: photorealistic-natural. Asset type: photographic background for a dark-mode guitar practice app flashcard. Create one macro studio photograph of an unbranded six-string solid-body electric guitar, tight close-up of beautiful dark wood fretboard, polished fret wires and taut strings, with a hint of glossy dark body. The neck runs diagonally from bottom center up into the top-right corner, dynamic perspective. Subject confined mostly to the right two-thirds, with deep black-violet negative space on the left edge that will blend with the UI. Moody ultraviolet side-light, magenta-purple highlights on the metallic strings, shadowy soft-focus depth, fine film grain. Matte black and deep violet tones, a restrained electric lilac highlight. Landscape crop about 3:2. No lettering, no logo, no people, no hands, no watermark. -->
   <title>Chord Shift · Guitar Practice</title>
@@ -21,11 +21,15 @@
 
   <main class="shell">
     <div class="intro">
-      <h1>Chord practice</h1>
-      <p>Drill the chord changes you choose, one flashcard at a time.</p>
+      <h1 id="page-title">Chord practice</h1>
+      <p id="page-description">Drill the chord changes you choose, one flashcard at a time.</p>
+      <div class="mode-switch" role="group" aria-label="Practice mode">
+        <button type="button" id="mode-practice" aria-pressed="true" aria-controls="practice-view">Practice</button>
+        <button type="button" id="mode-quiz" aria-pressed="false" aria-controls="quiz-view">Chord Quiz</button>
+      </div>
     </div>
 
-    <div class="workspace">
+    <div class="workspace" id="practice-view">
       <section class="practice" aria-label="Practice flashcard">
         <article class="flashcard">
           <div class="hero">
@@ -116,6 +120,71 @@
               <option value="0">Manually</option>
             </select>
           </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="workspace" id="quiz-view" hidden>
+      <section class="flashcard quiz-card" aria-label="Chord recognition flashcard">
+        <div class="hero quiz-hero">
+          <div class="hero-photo" aria-hidden="true"></div>
+          <div class="prompt">
+            <p class="eyebrow" id="quiz-position"></p>
+            <h2 id="quiz-card-title" tabindex="-1">Which chord is this?</h2>
+          </div>
+        </div>
+        <div id="quiz-question">
+          <div class="tablature">
+            <div class="tab-header">
+              <h3>Guitar tab</h3>
+              <p class="legend"><span><b>0</b> Open</span><span><b>×</b> Mute</span></p>
+            </div>
+            <div class="tab-well">
+              <div id="quiz-strings" class="strings" aria-label="Tab from highest to lowest string"></div>
+            </div>
+          </div>
+          <div class="quiz-response">
+            <div class="quiz-answers" id="quiz-answers" role="group" aria-label="Choose the chord"></div>
+            <div class="quiz-feedback-row">
+              <p id="quiz-feedback" role="status">Choose the chord to check your answer.</p>
+              <button class="button primary" type="button" id="quiz-next" disabled>Next card</button>
+            </div>
+          </div>
+        </div>
+        <div class="quiz-end" id="quiz-results" hidden>
+          <p class="quiz-total" id="quiz-total"></p>
+          <p id="quiz-review"></p>
+          <div class="quiz-end-actions">
+            <button class="button primary" type="button" id="quiz-retry">Retry missed</button>
+            <button class="button secondary" type="button" id="quiz-new">New round</button>
+          </div>
+        </div>
+        <div class="quiz-end" id="quiz-empty" hidden>
+          <p>Add chords to your practice sequence or switch to All chords.</p>
+          <button class="button primary" type="button" id="quiz-edit">Edit practice sequence</button>
+        </div>
+      </section>
+
+      <aside class="setup" aria-labelledby="quiz-setup-title">
+        <div class="setup-header">
+          <span class="setup-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="quiz-setup-title">Quiz setup</h2>
+        </div>
+        <div class="setup-group">
+          <h3 id="deck-label">Chord deck</h3>
+          <div class="quiz-decks" role="group" aria-labelledby="deck-label">
+            <button class="quiz-deck" type="button" id="quiz-all" aria-pressed="true"><span>All chords</span><small id="quiz-all-count"></small></button>
+            <button class="quiz-deck" type="button" id="quiz-sequence" aria-pressed="false"><span>Practice sequence</span><small id="quiz-sequence-count"></small></button>
+          </div>
+          <p class="group-hint">Each chord appears once per round.</p>
+        </div>
+        <div class="setup-group">
+          <h3 id="score-label">Round score</h3>
+          <dl class="quiz-score" aria-labelledby="score-label">
+            <div><dt>Correct</dt><dd id="quiz-correct">0</dd></div>
+            <div><dt>Missed</dt><dd id="quiz-missed">0</dd></div>
+          </dl>
+          <button class="text-button quiz-restart" type="button" id="quiz-restart">Start over</button>
         </div>
       </aside>
     </div>

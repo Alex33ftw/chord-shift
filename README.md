@@ -1,6 +1,6 @@
 # Chord Shift
 
-Chord Shift is a guitar flashcard app for practicing chord changes in standard tuning. It shows the chord name first, then reveals the six-string tab.
+Chord Shift is a guitar flashcard app for practicing chord changes and recognizing chord shapes in standard tuning.
 
 ## Run it
 
@@ -13,3 +13,9 @@ Open `index.html` in a browser with the other source files in the same folder. Y
 3. Select **Start practice**. Use **Space** to pause or resume, **Right Arrow** to advance, and **R** to reveal the tab.
 
 The app remembers your setup in your browser.
+
+## Chord Quiz
+
+1. Select **Chord Quiz** and choose **All chords** or **Practice sequence**.
+2. Identify each chord from its six-string tab. Click an answer or press **1**–**4**.
+3. Check your score at the end and select **Retry missed** to review the chords you missed.
