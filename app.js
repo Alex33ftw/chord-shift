@@ -28,21 +28,26 @@ const defaults = {
   duration: "180",
   customSeconds: 120,
   reveal: 2000,
-  advance: 6000
+  advance: 6000,
+  quizSource: "all",
+  quizChords: []
 };
 const storageKey = "chord-shift-settings-v1";
 const revealOptions = [1000, 2000, 3000, 5000];
 const advanceOptions = [4000, 6000, 8000, 10000, 15000, 0];
 const presets = ["60", "180", "300", "custom"];
+const quizSources = ["all", "sequence", "custom"];
 const byId = id => document.getElementById(id);
 const durationButtons = [...document.querySelectorAll("[data-duration]")];
 const qualityButtons = [...document.querySelectorAll("[data-quality]")];
+const quizQualityButtons = [...document.querySelectorAll("[data-quiz-quality]")];
 const minutes = byId("minutes");
 const seconds = byId("seconds");
 const revealDelay = byId("reveal-delay");
 const advanceDelay = byId("advance-delay");
 const clock = byId("clock");
 const editor = byId("editor");
+const quizEditor = byId("quiz-editor");
 const startButton = byId("start");
 const nextButton = byId("next");
 const resetButton = byId("reset");
@@ -58,8 +63,9 @@ let tickHandle;
 let draft = [];
 let pickerQuality = "major";
 let activeMode = "practice";
-let quizSource = "all";
 let quizRound;
+let quizDraft = new Set();
+let quizPickerQuality = "major";
 
 function normalizeAdvance(reveal, advance) {
   if (advanceOptions.includes(advance) && (advance === 0 || advance > reveal)) return advance;
@@ -80,7 +86,9 @@ function loadSettings() {
       customSeconds: Number.isInteger(saved.customSeconds) && saved.customSeconds >= 5 && saved.customSeconds <= 3600
         ? saved.customSeconds : defaults.customSeconds,
       reveal,
-      advance: normalizeAdvance(reveal, saved.advance)
+      advance: normalizeAdvance(reveal, saved.advance),
+      quizSource: quizSources.includes(saved.quizSource) ? saved.quizSource : defaults.quizSource,
+      quizChords: Array.isArray(saved.quizChords) ? Object.keys(chords).filter(name => saved.quizChords.includes(name)) : []
     };
   } catch {
     return { ...defaults };
@@ -335,11 +343,12 @@ function shuffled(values) {
 }
 
 function quizDeckNames(source) {
+  if (source === "custom") return settings.quizChords;
   return source === "sequence" ? [...new Set(settings.sequence)] : Object.keys(chords);
 }
 
 function quizChoices(answer) {
-  const inDeck = shuffled(quizDeckNames(quizSource).filter(name => name !== answer));
+  const inDeck = shuffled(quizDeckNames(settings.quizSource).filter(name => name !== answer));
   const otherChords = shuffled(quizDeckNames("all").filter(name => name !== answer));
   const sameRoot = inDeck.find(name => chords[name].root === chords[answer].root);
   const distractors = new Set([...(sameRoot ? [sameRoot] : []), ...inDeck, ...otherChords]);
@@ -351,14 +360,22 @@ function drawQuizScore() {
   byId("quiz-missed").textContent = quizRound.missed.length;
 }
 
-function startQuiz(deck = quizDeckNames(quizSource), reviewing = false) {
+function startQuiz(deck = quizDeckNames(settings.quizSource), reviewing = false) {
   quizRound = { deck: shuffled(deck), reviewing, index: 0, answered: false, correct: 0, missed: [] };
-  for (const source of ["all", "sequence"]) {
+  for (const source of quizSources) {
     const size = quizDeckNames(source).length;
-    byId(`quiz-${source}`).setAttribute("aria-pressed", String(quizSource === source));
+    byId(`quiz-${source}`).setAttribute("aria-pressed", String(settings.quizSource === source));
     byId(`quiz-${source}-count`).textContent = `${size} ${size === 1 ? "chord" : "chords"}`;
   }
+  byId("quiz-edit-custom").textContent = settings.quizChords.length ? "Edit quiz chords" : "Choose quiz chords";
   drawQuizCard();
+}
+
+function selectQuizDeck(source) {
+  settings.quizSource = source;
+  saveSettings();
+  startQuiz();
+  byId("quiz-card-title").focus();
 }
 
 function drawQuizCard() {
@@ -380,6 +397,12 @@ function drawQuizCard() {
       byId("quiz-total").textContent = `${correct} of ${deck.length} correct`;
       byId("quiz-review").textContent = missed.length ? `Review these chords next. ${missed.join(", ")}` : "You recognized every chord in this round.";
       byId("quiz-retry").hidden = missed.length === 0;
+    } else {
+      const custom = settings.quizSource === "custom";
+      byId("quiz-empty-message").textContent = custom
+        ? "Choose at least one chord to start a custom round."
+        : "Add chords to your practice sequence or switch to All chords.";
+      byId("quiz-edit").textContent = custom ? "Choose quiz chords" : "Edit practice sequence";
     }
     return;
   }
@@ -459,6 +482,38 @@ function editorButton(label, className, text, disabled, action) {
   return button;
 }
 
+function drawQuizSelection() {
+  byId("quiz-chord-count").textContent = `${quizDraft.size} selected`;
+  byId("quiz-clear-chords").disabled = quizDraft.size === 0;
+  byId("quiz-save-chords").disabled = quizDraft.size === 0;
+}
+
+function drawQuizPicker() {
+  for (const button of quizQualityButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.quizQuality === quizPickerQuality));
+  }
+  const choices = Object.values(chords).filter(chord => chord.quality === quizPickerQuality);
+  const buttons = choices.map(chord => {
+    const button = editorButton(chord.detail, "", chord.name, false, () => {
+      if (quizDraft.has(chord.name)) quizDraft.delete(chord.name);
+      else quizDraft.add(chord.name);
+      button.setAttribute("aria-pressed", String(quizDraft.has(chord.name)));
+      drawQuizSelection();
+    });
+    button.setAttribute("aria-pressed", String(quizDraft.has(chord.name)));
+    return button;
+  });
+  byId("quiz-chord-picker").replaceChildren(...buttons);
+  drawQuizSelection();
+}
+
+function openQuizEditor() {
+  quizDraft = new Set(settings.quizChords);
+  drawQuizPicker();
+  quizEditor.showModal();
+  quizQualityButtons.find(button => button.dataset.quizQuality === quizPickerQuality).focus();
+}
+
 function drawDraft() {
   const scroll = draftList.scrollTop;
   draftList.replaceChildren();
@@ -518,7 +573,7 @@ function openEditor(focusPicker) {
 
 editor.querySelector("form").addEventListener("submit", event => {
   if (event.submitter?.value !== "apply") return;
-  if (quizSource === "sequence" && JSON.stringify(draft) !== JSON.stringify(settings.sequence)) {
+  if (settings.quizSource === "sequence" && JSON.stringify(draft) !== JSON.stringify(settings.sequence)) {
     quizRound = undefined;
   }
   settings.sequence = [...draft];
@@ -571,14 +626,34 @@ resetButton.addEventListener("click", () => {
 revealButton.addEventListener("click", revealTab);
 byId("mode-practice").addEventListener("click", () => showMode("practice"));
 byId("mode-quiz").addEventListener("click", () => showMode("quiz"));
-for (const source of ["all", "sequence"]) {
+for (const source of quizSources) {
   byId(`quiz-${source}`).addEventListener("click", () => {
-    if (source === quizSource) return;
-    quizSource = source;
-    startQuiz();
-    byId("quiz-card-title").focus();
+    if (source === "custom" && !settings.quizChords.length) openQuizEditor();
+    else if (source !== settings.quizSource) selectQuizDeck(source);
   });
 }
+byId("quiz-edit-custom").addEventListener("click", openQuizEditor);
+for (const button of quizQualityButtons) {
+  button.addEventListener("click", () => {
+    quizPickerQuality = button.dataset.quizQuality;
+    drawQuizPicker();
+  });
+}
+byId("quiz-clear-chords").addEventListener("click", () => {
+  quizDraft.clear();
+  drawQuizPicker();
+  byId("quiz-chord-picker").querySelector("button").focus();
+});
+quizEditor.querySelector("form").addEventListener("submit", event => {
+  if (event.submitter?.value !== "apply") return;
+  event.preventDefault();
+  if (!quizDraft.size) return;
+  const selection = Object.keys(chords).filter(name => quizDraft.has(name));
+  const changed = JSON.stringify(selection) !== JSON.stringify(settings.quizChords);
+  settings.quizChords = selection;
+  quizEditor.close("apply");
+  if (changed || settings.quizSource !== "custom") selectQuizDeck("custom");
+});
 byId("quiz-next").addEventListener("click", () => {
   quizRound.index += 1;
   drawQuizCard();
@@ -592,13 +667,17 @@ for (const action of ["new", "restart", "retry"]) {
   });
 }
 byId("quiz-edit").addEventListener("click", () => {
+  if (settings.quizSource === "custom") {
+    openQuizEditor();
+    return;
+  }
   showMode("practice");
   const add = byId("add");
   add.focus();
   add.click();
 });
 document.addEventListener("keydown", event => {
-  if (editor.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (editor.open || quizEditor.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
   if (activeMode === "quiz") {
     const slot = ["1", "2", "3", "4"].indexOf(event.key);
     const choice = byId("quiz-answers").children[slot];

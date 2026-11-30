@@ -160,7 +160,7 @@
           </div>
         </div>
         <div class="quiz-end" id="quiz-empty" hidden>
-          <p>Add chords to your practice sequence or switch to All chords.</p>
+          <p id="quiz-empty-message">Add chords to your practice sequence or switch to All chords.</p>
           <button class="button primary" type="button" id="quiz-edit">Edit practice sequence</button>
         </div>
       </section>
@@ -171,10 +171,14 @@
           <h2 id="quiz-setup-title">Quiz setup</h2>
         </div>
         <div class="setup-group">
-          <h3 id="deck-label">Chord deck</h3>
+          <div class="group-heading">
+            <h3 id="deck-label">Chord deck</h3>
+            <button class="text-button" type="button" id="quiz-edit-custom" aria-haspopup="dialog">Choose quiz chords</button>
+          </div>
           <div class="quiz-decks" role="group" aria-labelledby="deck-label">
             <button class="quiz-deck" type="button" id="quiz-all" aria-pressed="true"><span>All chords</span><small id="quiz-all-count"></small></button>
             <button class="quiz-deck" type="button" id="quiz-sequence" aria-pressed="false"><span>Practice sequence</span><small id="quiz-sequence-count"></small></button>
+            <button class="quiz-deck" type="button" id="quiz-custom" aria-pressed="false"><span>Custom deck</span><small id="quiz-custom-count"></small></button>
           </div>
           <p class="group-hint">Each chord appears once per round.</p>
         </div>
@@ -212,6 +216,32 @@
       <div class="editor-footer">
         <button type="submit" value="cancel" class="button secondary">Cancel</button>
         <button type="submit" value="apply" class="button primary">Save sequence</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="quiz-editor" class="editor" aria-labelledby="quiz-editor-title" aria-describedby="quiz-editor-hint">
+    <form method="dialog" class="editor-form">
+      <div class="editor-header">
+        <h2 id="quiz-editor-title">Choose quiz chords</h2>
+        <button class="button secondary square" value="cancel" aria-label="Close quiz chord picker" type="submit">×</button>
+      </div>
+      <div class="editor-body">
+        <p class="group-hint" id="quiz-editor-hint">The chords you select will appear as questions in your custom deck.</p>
+        <div class="qualities" role="group" aria-label="Quiz chord quality">
+          <button type="button" data-quiz-quality="major" aria-pressed="true">Major</button>
+          <button type="button" data-quiz-quality="minor" aria-pressed="false">Minor</button>
+          <button type="button" data-quiz-quality="seventh" aria-pressed="false">Dominant 7th</button>
+        </div>
+        <div class="chord-picker quiz-chord-picker" id="quiz-chord-picker" role="group" aria-label="Chords to include"></div>
+        <div class="quiz-picker-selection">
+          <p id="quiz-chord-count" role="status"></p>
+          <button class="text-button" type="button" id="quiz-clear-chords">Clear selection</button>
+        </div>
+      </div>
+      <div class="editor-footer">
+        <button type="submit" value="cancel" class="button secondary">Cancel</button>
+        <button type="submit" value="apply" class="button primary" id="quiz-save-chords" disabled>Save deck</button>
       </div>
     </form>
   </dialog>

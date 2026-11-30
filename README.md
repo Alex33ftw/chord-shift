@@ -16,6 +16,6 @@ The app remembers your setup in your browser.
 
 ## Chord Quiz
 
-1. Select **Chord Quiz** and choose **All chords** or **Practice sequence**.
+1. Select **Chord Quiz** and choose **All chords**, **Practice sequence**, or **Custom deck**. To build a custom deck, select **Choose quiz chords**, pick chords, and select **Save deck**. Your custom deck is saved in your browser.
 2. Identify each chord from its six-string tab. Click an answer or press **1**–**4**.
 3. Check your score at the end and select **Retry missed** to review the chords you missed.

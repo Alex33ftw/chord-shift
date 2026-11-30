@@ -203,6 +203,10 @@ kbd {
 .qualities { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .chord-picker { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin-top: 10px; }
 .chord-picker button { min-height: 39px; font: 650 .87rem ui-monospace, Consolas, monospace; }
+.quiz-chord-picker button { min-height: 44px; }
+.quiz-chord-picker button[aria-pressed="true"] { border-color: var(--accent); background: #443059; color: #f6eaff; }
+.quiz-picker-selection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; margin-top: 12px; }
+.quiz-picker-selection p { color: var(--muted); font-size: .89rem; }
 
 .icon { width: 15px; height: 15px; position: relative; display: inline-block; flex: 0 0 auto; }
 .icon-clock { width: 17px; height: 17px; border: 1.6px solid #d4b5ff; border-radius: 50%; color: var(--accent); }
