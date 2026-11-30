@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121117">
-  <meta name="description" content="Drill custom guitar chord changes and test chord recognition with guitar tab flashcards.">
+  <meta name="description" content="Drill guitar chord changes, recognize guitar tabs, and build chord shapes from memory.">
   <!-- Guitar photo generated with the built-in ImageGen tool.
   Prompt: Use case: photorealistic-natural. Asset type: photographic background for a dark-mode guitar practice app flashcard. Create one macro studio photograph of an unbranded six-string solid-body electric guitar, tight close-up of beautiful dark wood fretboard, polished fret wires and taut strings, with a hint of glossy dark body. The neck runs diagonally from bottom center up into the top-right corner, dynamic perspective. Subject confined mostly to the right two-thirds, with deep black-violet negative space on the left edge that will blend with the UI. Moody ultraviolet side-light, magenta-purple highlights on the metallic strings, shadowy soft-focus depth, fine film grain. Matte black and deep violet tones, a restrained electric lilac highlight. Landscape crop about 3:2. No lettering, no logo, no people, no hands, no watermark. -->
   <title>Chord Shift · Guitar Practice</title>
@@ -26,6 +26,7 @@
       <div class="mode-switch" role="group" aria-label="Practice mode">
         <button type="button" id="mode-practice" aria-pressed="true" aria-controls="practice-view">Practice</button>
         <button type="button" id="mode-quiz" aria-pressed="false" aria-controls="quiz-view">Chord Quiz</button>
+        <button type="button" id="mode-build" aria-pressed="false" aria-controls="quiz-view">Build Chord</button>
       </div>
     </div>
 
@@ -125,7 +126,7 @@
     </div>
 
     <div class="workspace" id="quiz-view" hidden>
-      <section class="flashcard quiz-card" aria-label="Chord recognition flashcard">
+      <section class="flashcard quiz-card" aria-label="Chord flashcard">
         <div class="hero quiz-hero">
           <div class="hero-photo" aria-hidden="true"></div>
           <div class="prompt">
@@ -151,6 +152,27 @@
             </div>
           </div>
         </div>
+        <form id="build-question" hidden>
+          <div class="tablature">
+            <div class="tab-header">
+              <h3>Your tab</h3>
+              <p class="legend"><span><b>0</b> Open</span><span><b>×</b> Mute</span></p>
+            </div>
+            <p class="group-hint" id="build-hint">Use frets 0–24 or mark the string muted.</p>
+            <div class="tab-well build-well">
+              <div class="build-string build-column-headings" id="build-reference-label" aria-hidden="true" hidden>
+                <span></span><span>Your fret</span><span>Reference</span>
+              </div>
+              <div id="build-strings" role="group" aria-label="Your tab from highest to lowest string" aria-describedby="build-hint"></div>
+            </div>
+          </div>
+          <div class="quiz-response">
+            <div class="quiz-feedback-row build-feedback-row">
+              <p id="build-feedback" role="status"></p>
+              <button class="button primary" type="submit" id="build-submit">Check tab</button>
+            </div>
+          </div>
+        </form>
         <div class="quiz-end" id="quiz-results" hidden>
           <p class="quiz-total" id="quiz-total"></p>
           <p id="quiz-review"></p>
